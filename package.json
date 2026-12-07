@@ -1,0 +1,36 @@
+{
+  "name": "project-genesis",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "playwright test --trace off",
+    "test:sql": "tests/sql/run.sh"
+  },
+  "dependencies": {
+    "next": "16.5.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "^4.6.7",
+    "lucide-react": "^1.88.0",
+    "recharts": "^3.11.3",
+    "@supabase/supabase-js": "^2.120.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.0",
+    "@types/node": "^22.20.7",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.2.0",
+    "tailwindcss": "^4.3.5",
+    "@tailwindcss/postcss": "^4.3.5",
+    "vitest": "^5.1.2",
+    "eslint": "^9.0.0",
+    "eslint-config-next": "16.5.0",
+    "@playwright/test": "^1.65.2"
+  }
+}
