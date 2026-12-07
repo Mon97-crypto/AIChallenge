@@ -73,7 +73,7 @@ update operating_state set mode='SIMULATION' where ledger='SIMULATION';
 insert into profiles(id,email) values ('00000000-0000-0000-0000-00000000000a','a@x'),('00000000-0000-0000-0000-00000000000b','b@x');
 insert into orders(ledger,user_id,total_paise,idempotency_key) values ('SIMULATION','00000000-0000-0000-0000-00000000000a',2900,'o-a'),('SIMULATION','00000000-0000-0000-0000-00000000000b',2900,'o-b');
 insert into products(slug,name,price_paise,active) values ('p-live','P',2900,true),('p-draft','D',2900,false);
-set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+set role genesis_customer; set app.user_id = '00000000-0000-0000-0000-00000000000a';
 do $$ begin
   assert (select count(*) from orders) = 1, 'customer sees only own orders';
   assert (select count(*) from products) = 1, 'customer sees only active products';
@@ -85,9 +85,15 @@ select t_expect_denied($$update products set price_paise = 1$$, 'permission deni
 select t_expect_denied($$insert into ledger_transactions(ledger,kind,idempotency_key,actor) values ('LIVE','X','hack','me')$$, 'permission denied');
 select t_expect_denied($$select treasury_post('SIMULATION','X','hack2','','me','[]'::jsonb)$$, 'permission denied');
 reset role;
+-- the server role cannot rewrite history either
+set role genesis_server;
+select t_expect_denied($$update ledger_entries set debit = 1$$, 'permission denied');
+select t_expect_denied($$delete from audit_logs$$, 'permission denied');
+do $$ begin assert (select count(*) from orders) = 2, 'server role bypasses RLS'; end $$;
+reset role;
 -- founder can read admin tables
 insert into admin_roles(user_id, role) select id,'FOUNDER' from profiles where email='a@x';
-set role authenticated;
+set role genesis_customer;
 do $$ begin assert (select count(*) from ledger_entries) > 0, 'founder can read ledger'; end $$;
 reset role;
 \echo ALL SQL INVARIANTS PASSED

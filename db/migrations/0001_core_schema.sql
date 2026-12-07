@@ -2,7 +2,7 @@
 create extension if not exists pgcrypto;
 
 create table profiles (
-  id uuid primary key,                       -- = auth.users.id
+  id uuid primary key,                       -- app-level user id (set as app.user_id per transaction)
   email text not null,
   display_name text,
   created_at timestamptz not null default now()

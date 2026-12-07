@@ -9,15 +9,16 @@ A supervised, budget-constrained, AI-operated microbusiness experiment: a digita
 | Area | Status | Verified how |
 |---|---|---|
 | Treasury controller (double-entry ledger, reservations, policy tiers, modes, shutdown latch, reconciliation) | **Built** (`src/lib/treasury`) | 45 Vitest tests |
-| Postgres schema (35 tables), append-only ledger/audit, balanced-transaction trigger, atomic `treasury_reserve_spend`, RLS | **Built** (`supabase/migrations`) | Applied to real PostgreSQL 16; SQL invariant suite + 10-session race test |
+| PostgreSQL schema (35 tables, Neon-compatible), append-only ledger/audit, balanced-transaction trigger, atomic `treasury_reserve_spend`, RLS via `app.user_id` + `genesis_customer` role | **Built** (`db/migrations`) | Applied to real PostgreSQL 16 (no Supabase dependency); SQL invariant suite + 10-session race test |
 | AI proposal gate (Zod allowlist, forced approvals) | **Built** (`src/lib/ai/decision.ts`) | Vitest |
 | Storefront (home, products), `/experiment`, founder `/admin` overview | **Minimal** — SIMULATION data, labelled | `next build`, manual prod check that `/admin` fails closed |
-| Supabase Auth founder login | **Not built** — gate fails closed in production | — |
-| Razorpay checkout/webhooks, AI content generation, storage/downloads | **Not built** (Phase D) | — |
+| Founder login/session (Neon has no built-in auth; Auth.js or similar to be chosen) | **Not built** — gate fails closed in production | — |
+| Payments: gateway-agnostic interface + HMAC helper built; **UroPay adapter intentionally disabled — its API docs were unreachable, so nothing is guessed** | Vitest (interface only) |
+| Order flow, AI content generation, file storage/downloads (private storage must be chosen: Neon has none — e.g. Vercel Blob/R2/S3) | **Not built** (Phase D) | — |
 | Scheduler, experiments engine, marketing studio, full analytics | **Not built** (Phases E–G) | — |
 | Playwright e2e, Vercel deployment | **Not built / not verified** (Phase H) | — |
 
-No credentials were available; no third-party integration has been verified. Default mode is SIMULATION; nothing can charge money or call a paid API.
+The stack is Next.js + Neon (PostgreSQL) + UroPay. No credentials were available; no third-party integration has been verified. Default mode is SIMULATION; nothing can charge money or call a paid API.
 
 ## Quick start
 ```bash

@@ -54,7 +54,7 @@ export const DEFAULT_POLICY: SpendingPolicy = {
   maxTokensPerRequest: 8_000,
   dailyCategoryLimit: { AI_PROCESSING: 300, MARKETING: 0, HOSTING: 0, OTHER: 0 },
   weeklyCategoryLimit: { AI_PROCESSING: 1_500, MARKETING: 0, HOSTING: 0, OTHER: 0 },
-  providerDailyLimit: { gemini: 300, openai: 300, anthropic: 300, razorpay_fees: 0 },
+  providerDailyLimit: { gemini: 300, openai: 300, anthropic: 300 },
   reservationTtlMs: 5 * 60_000,
   minOperatingBuffer: INITIAL_ALLOCATION.CONTINGENCY,
   protectedReserve: INITIAL_ALLOCATION.PROTECTED_RESERVE,

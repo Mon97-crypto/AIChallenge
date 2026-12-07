@@ -1,10 +1,11 @@
-# DEPLOYMENT (draft — not yet verified end-to-end)
+# DEPLOYMENT (draft — not verified on Neon or Vercel yet)
 
 1. `npm install`; copy `.env.example` → `.env.local`.
-2. Create a Supabase project; apply `supabase/migrations/*.sql` in order (`supabase db push` or SQL editor). Migrations were verified on PostgreSQL 16 with stubbed Supabase roles, not on a hosted Supabase project.
-3. Provision the founder: create the auth user, then `insert into profiles ...; insert into admin_roles(user_id,role) values ('<uuid>','FOUNDER');`.
-4. Vercel: import repo, set env vars from `.env.example` (server-only secrets must not be `NEXT_PUBLIC_*`), keep `APP_MODE=SIMULATION`.
-5. Cron (Phase E/H): Vercel Cron with `CRON_SECRET`; schedules in UTC converted from Asia/Kolkata (IST = UTC+5:30).
-6. Razorpay (Phase D): test keys only; webhook endpoint `/api/webhooks/razorpay` with `RAZORPAY_WEBHOOK_SECRET`.
-7. Going LIVE requires the founder to change `operating_state.mode`; the AI cannot.
-8. Emergency shutdown: founder sets `operating_state.shutdown_latched=true, mode='WIND_DOWN'` (admin button planned in "Shutdown controls").
+2. **Neon:** create a project; use a *branch* for testing. Apply `db/migrations/0000…0003` in order with the owner connection string (psql or Neon SQL editor). Migrations were verified on plain PostgreSQL 16, not yet on a Neon project.
+3. Create a login for the `genesis_server` role (`alter role genesis_server login password '…'`) and use *its* pooled connection string as `DATABASE_URL`. Never use the owner string in the app.
+4. Founder: insert a row in `profiles`, then `insert into admin_roles(user_id, role) values ('<uuid>','FOUNDER');`. Founder login/session code is not built yet (roadmap A2) — `/admin` stays locked in production until it is.
+5. **Vercel:** import repo, set env vars from `.env.example` (secrets never `NEXT_PUBLIC_*`), keep `APP_MODE=SIMULATION`.
+6. **UroPay:** obtain account + sandbox/test credentials; read UroPay's official docs; implement `src/lib/payments/uropay.ts` and its tests. Until then checkout stays disabled by design.
+7. Cron (Phase E/H): Vercel Cron with `CRON_SECRET`; schedules in UTC converted from IST (UTC+5:30).
+8. LIVE requires the founder to change `operating_state.mode`; the AI cannot.
+9. Emergency shutdown: founder sets `operating_state.shutdown_latched=true, mode='WIND_DOWN'` (admin button planned).

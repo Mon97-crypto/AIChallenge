@@ -1,6 +1,6 @@
 -- PROJECT GENESIS 0002: ledger invariants + atomic treasury functions.
 
--- Append-only enforcement (applies to every role incl. service_role; only a superuser migration can drop triggers).
+-- Append-only enforcement (applies to every role incl. genesis_server; only a superuser migration can drop triggers).
 create function forbid_mutation() returns trigger language plpgsql as $$
 begin raise exception '% is append-only (% blocked)', tg_table_name, tg_op using errcode = '42501'; end $$;
 create trigger ledger_tx_append_only before update or delete on ledger_transactions for each row execute function forbid_mutation();
@@ -169,6 +169,7 @@ begin
 end $$;
 select treasury_seed('SIMULATION');
 
--- Only the server (service_role) may execute treasury functions; never anon/authenticated.
+-- Only the server role (genesis_server) may execute treasury functions; never customers.
 revoke all on function treasury_post, treasury_reserve_spend, treasury_settle_reservation, treasury_expire_reservations, treasury_seed from public;
-grant execute on function treasury_post, treasury_reserve_spend, treasury_settle_reservation, treasury_expire_reservations to service_role;
+grant usage on schema public to genesis_server;
+grant execute on function treasury_post, treasury_reserve_spend, treasury_settle_reservation, treasury_expire_reservations to genesis_server;

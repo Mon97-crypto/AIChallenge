@@ -13,24 +13,24 @@
     "test:sql": "tests/sql/run.sh"
   },
   "dependencies": {
+    "@neondatabase/serverless": "^1.2.2",
+    "lucide-react": "^1.88.0",
     "next": "16.5.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "zod": "^4.6.7",
-    "lucide-react": "^1.88.0",
     "recharts": "^3.11.3",
-    "@supabase/supabase-js": "^2.120.0"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
-    "typescript": "^5.9.0",
+    "@playwright/test": "^1.65.2",
+    "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^22.20.7",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.2.0",
-    "tailwindcss": "^4.3.5",
-    "@tailwindcss/postcss": "^4.3.5",
-    "vitest": "^5.1.2",
     "eslint": "^9.0.0",
     "eslint-config-next": "16.5.0",
-    "@playwright/test": "^1.65.2"
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.9.0",
+    "vitest": "^5.1.2"
   }
 }
