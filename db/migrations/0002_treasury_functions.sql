@@ -173,3 +173,20 @@ select treasury_seed('SIMULATION');
 revoke all on function treasury_post, treasury_reserve_spend, treasury_settle_reservation, treasury_expire_reservations, treasury_seed from public;
 grant usage on schema public to genesis_server;
 grant execute on function treasury_post, treasury_reserve_spend, treasury_settle_reservation, treasury_expire_reservations to genesis_server;
+
+-- Hard stop at zero: if money leaves BANK_SETTLED and the ledger's settled cash reaches <= 0, latch WIND_DOWN.
+-- Enforced by the database itself, so no application or AI code path can skip it. Only a founder-run UPDATE can release it.
+create function halt_if_capital_exhausted() returns trigger language plpgsql security definer set search_path = public as $$
+declare v_ledger text;
+begin
+  if new.account = 'BANK_SETTLED' and new.credit > 0 then
+    select ledger into v_ledger from ledger_transactions where id = new.transaction_id;
+    if account_balance(v_ledger, 'BANK_SETTLED') <= 0 then
+      update operating_state set mode = 'WIND_DOWN', shutdown_latched = true, updated_by = 'system:zero-capital', updated_at = now() where ledger = v_ledger;
+      insert into system_alerts(severity, code, message) values ('CRITICAL','ZERO_CAPITAL_SHUTDOWN', v_ledger || ' settled cash reached zero: WIND_DOWN latched');
+      insert into audit_logs(actor, action, detail) values ('system:zero-capital','SHUTDOWN_ENGAGED', v_ledger);
+    end if;
+  end if;
+  return null;
+end $$;
+create trigger zero_capital_shutdown after insert on ledger_entries for each row execute function halt_if_capital_exhausted();

@@ -8,3 +8,4 @@ echo "$out" | grep -q "unbalanced ledger transaction" || { echo "FAIL: unbalance
 echo "ok: unbalanced ledger transaction rejected at commit"
 $PSQL -q -v ON_ERROR_STOP=1 -f "$here/treasury_invariants.sql" | grep -v -E '^\s*$|t_expect_denied|^-+$|\(1 row\)'
 PSQL="$PSQL" "$here/race.sh"
+$PSQL -q -v ON_ERROR_STOP=1 -f "$here/zero_shutdown.sql" | grep -v -E '^\s*$'

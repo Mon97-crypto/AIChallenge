@@ -259,6 +259,30 @@ describe("operating modes, shutdown, depletion", () => {
   });
 });
 
+describe("zero-capital shutdown", () => {
+  it("latches WIND_DOWN when settled cash reaches ₹0; only the founder can release; customers keep access", async () => {
+    const t = await fresh({ policy: { protectedReserve: 0, minOperatingBuffer: 0, maxCostPerRequest: 100_000 } });
+    // an obligation (e.g. refund payout) drains the last rupee
+    await t.recordPaymentCaptured({ paymentId: "p", amount: 100_000 });
+    await t.recordRefundObligation({ refundId: "r", amount: 100_000 });
+    await t.recordRefundPaid({ refundId: "r", amount: 100_000 });
+    expect(t.snapshot().settledCash).toBe(0);
+    expect(t.currentMode()).toBe("WIND_DOWN");
+    expect(t.isShutdownLatched()).toBe(true);
+    expect(t.canStartCheckout()).toBe(false);
+    expect(t.canServeExistingCustomers()).toBe(true);
+    expect(t.systemAlerts().some((a) => a.code === "ZERO_CAPITAL_SHUTDOWN")).toBe(true);
+    await expect(t.setMode({ kind: "AI", module: "x" }, "LIVE", "restart")).rejects.toBeInstanceOf(ForbiddenActor);
+    await expect(t.setMode({ kind: "SYSTEM", component: "cron" }, "LIVE", "restart")).rejects.toBeInstanceOf(ForbiddenActor);
+    await expect(t.reserve(req(1))).rejects.toBeInstanceOf(TreasuryDenied);
+  });
+  it("does not trigger while cash remains positive", async () => {
+    const t = await fresh();
+    const r = await t.reserve(req(1)); await t.settle(r.id, 10);
+    expect(t.isShutdownLatched()).toBe(false);
+  });
+});
+
 describe("reconciliation & audit", () => {
   it("negative ledger discrepancy triggers a CRITICAL alert", async () => {
     const t = await fresh();

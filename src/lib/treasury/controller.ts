@@ -98,7 +98,22 @@ export class Treasury {
     this.txs.push(tx);
     this.txByKey.set(idempotencyKey, tx);
     this.log(actor, `LEDGER_${kind}`, `${idempotencyKey} ${d}p`);
+    this.haltIfCapitalExhausted(entries);
     return tx;
+  }
+
+  /**
+   * Hard stop: if money leaves the bank and settled cash reaches ₹0 (or below), latch a permanent
+   * WIND_DOWN. Only the founder can release it. Runs inside every ledger post, independent of any AI or job.
+   */
+  private haltIfCapitalExhausted(entries: readonly LedgerEntry[]) {
+    if (this.shutdownLatched) return;
+    if (!entries.some((e) => e.account === "BANK_SETTLED" && e.credit > 0)) return;
+    if (this.balance("BANK_SETTLED") > 0) return;
+    this.shutdownLatched = true;
+    this.mode = "WIND_DOWN";
+    this.alert("CRITICAL", "ZERO_CAPITAL_SHUTDOWN", "settled cash reached ₹0: business shut down (WIND_DOWN, latched)");
+    this.log("system:treasury", "SHUTDOWN_ENGAGED", "settled cash reached zero");
   }
 
   balance(account: AccountCode): Paise {
